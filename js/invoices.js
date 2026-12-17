@@ -200,6 +200,8 @@ function paperHtml(doc) {
   const isInv = doc.type === "invoice";
   const total = docTotal(doc);
   const qrSrc = docQr(doc);
+  // na faktúre sa web spotli.sk neuvádza
+  const web = isInv && /spotli\.sk/i.test(p.web || "") ? "" : p.web;
 
   const addr = [c.street, [c.zip, c.city].filter(Boolean).join(" "), c.country].filter(Boolean);
   const supAddr = [p.street, [p.zip, p.city].filter(Boolean).join(" "), p.country].filter(Boolean);
@@ -243,7 +245,9 @@ function paperHtml(doc) {
   return `
   <div class="paper">
     <div class="p-head">
-      <img class="p-logo" src="${SPOTLI_LOGO_URI}" alt="Spotli">
+      ${isInv
+        ? `<img class="p-mark" src="${SPOTLI_MARK_URI}" alt="">`
+        : `<img class="p-logo" src="${SPOTLI_LOGO_URI}" alt="Spotli">`}
       <div class="p-titlebox">
         <div class="p-kind">${isInv ? "Faktúra" : "Cenová ponuka"}</div>
         <div class="p-no">${esc(doc.number || "—")}</div>
@@ -254,6 +258,7 @@ function paperHtml(doc) {
       <div class="p-party"><div class="p-lbl">Dodávateľ</div>
         <div class="p-name">${p.name ? esc(p.name) : `<span class="p-missing">Doplň údaje dodávateľa v Nastaveniach</span>`}</div>
         <div class="p-addr">${supAddr.map(esc).join("<br>")}</div>
+        ${p.register ? `<div class="p-reg">${esc(p.register)}</div>` : ""}
         ${ids(p, true)}
       </div>
       <div class="p-party"><div class="p-lbl">Odberateľ</div>
@@ -274,7 +279,7 @@ function paperHtml(doc) {
     <div class="p-sign">
       <div class="p-foot">
         ${p.issuedBy ? `<div class="issuer">Vystavil: <b>${esc(p.issuedBy)}</b></div>` : ""}
-        ${[p.email, p.phone, p.web].filter(Boolean).length ? `<div class="contact">${[p.email, p.phone, p.web].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+        ${[p.email, p.phone, web].filter(Boolean).length ? `<div class="contact">${[p.email, p.phone, web].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
       </div>
       <div class="p-signbox">${p.signature ? `<img src="${esc(p.signature)}" alt="">` : `<div style="height:52px"></div>`}<div class="line">Pečiatka a podpis</div></div>
     </div>
@@ -1037,6 +1042,7 @@ function viewDocSettings() {
           ${profileField("Štát", "country")}
           <div class="row3">${profileField("IČO", "ico", "num")}${profileField("DIČ", "dic", "num")}${profileField("IČ DPH", "icdph")}</div>
           ${profileField("Poznámka k DPH", "vatNote")}
+          ${profileField("Zápis v registri (napr. Zapísaný v ŽR Okresného úradu …, č. …)", "register")}
         </div></div>
       <div class="card"><div class="card-head"><span class="card-title">Banka a platba</span></div>
         <div class="form">

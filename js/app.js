@@ -216,7 +216,7 @@ function downloadJson(obj, name) {
 function emptyProfile() {
   return {
     name: "", street: "", zip: "", city: "", country: "Slovensko",
-    ico: "", dic: "", icdph: "", vatNote: "Neplatiteľ DPH",
+    ico: "", dic: "", icdph: "", vatNote: "Neplatiteľ DPH", register: "",
     issuedBy: "", bank: "", iban: "", swift: "",
     email: "", phone: "", web: "",
     dueDays: 14, paymentMethod: "Prevodom", defaultUnit: "hod.", defaultNote: "",
