@@ -689,6 +689,8 @@ table.docs .icon-btn[disabled] { opacity: .3; pointer-events: none; }
 .paper * { box-sizing: border-box; }
 .p-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 26px; }
 .p-logo { width: 158px; height: auto; display: block; }
+.p-mark { width: 34px; height: 56px; display: block; }
+.p-reg { margin-top: 7px; font-size: 11px; color: #5B6B67; }
 .p-titlebox { text-align: right; }
 .p-kind { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: #5B6B67; font-weight: 600; }
 .p-no { font-family: var(--head); font-size: 27px; font-weight: 600; color: #142826; letter-spacing: -.02em; margin-top: 3px; font-variant-numeric: tabular-nums; }
