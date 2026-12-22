@@ -671,7 +671,8 @@ table.docs .icon-btn[disabled] { opacity: .3; pointer-events: none; }
 .itemrow .mini { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .itemrow .mini > span { font-size: 11px; font-weight: 600; color: var(--muted); }
 .itemrow .lt { padding-bottom: 10px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13.5px; white-space: nowrap; }
-.itemrow input { min-width: 0; }
+.itemrow input, .itemrow select { min-width: 0; }
+.itemrow select { padding-left: 10px; padding-right: 6px; }
 .sumline { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
 .sumline .lbl { font-weight: 600; color: var(--ink-2); }
 .sumline .val { font-family: var(--head); font-size: 22px; font-weight: 700; }
@@ -730,6 +731,8 @@ table.p-items td { padding: 9px 0; border-bottom: 1px solid #EAF0EE; text-align:
 table.p-items td:first-child { text-align: left; color: #849692; font-size: 11px; padding-top: 10px; }
 table.p-items td:nth-child(2) { text-align: left; padding-right: 14px; }
 table.p-items td.desc { color: #142826; }
+/* čísla a sumy sa nelámu a stĺpce sa neprekrývajú */
+table.p-items th:nth-child(n+3), table.p-items td:nth-child(n+3) { white-space: nowrap; padding-left: 14px; }
 table.p-items td.tot { font-weight: 600; }
 .p-bottom { display: flex; justify-content: flex-end; margin-bottom: 18px; }
 .p-totalbox { width: 49%; background: #F1FAF7; border: 1px solid #CFEDE2; border-radius: 8px; padding: 16px 18px; }
