@@ -6,7 +6,7 @@
 "use strict";
 
 const PAY_METHODS = ["Prevodom", "Hotovosť", "Kartou", "Dobierka"];
-const UNITS = ["hod.", "ks", "deň", "mesiac", "km", "bal.", "m²", "projekt"];
+const UNITS = ["hod.", "ks", "deň", "mesiac", "rok", "projekt", "paušál", "sada", "bal.", "m", "m²", "km", "kg", "l"];
 const QUOTE_STATUS = { draft: "Rozpracovaná", sent: "Odoslaná", accepted: "Prijatá", rejected: "Zamietnutá" };
 
 /* ===================== POMOCNÉ FUNKCIE ===================== */
@@ -658,13 +658,23 @@ function clientOptions(selectedId) {
     list.map(c => `<option value="${esc(c.id)}" ${c.id === selectedId ? "selected" : ""}>${esc(c.name)}</option>`).join("");
 }
 
+// Zoznam MJ: všetky jednotky + aktuálna hodnota položky, ak v zozname nie je (aby sa uložené dáta nezmenili)
+function unitOptionsHtml(current) {
+  const cur = String(current == null ? "" : current);
+  const list = UNITS.slice();
+  let html = "";
+  if (!cur) html += `<option value="" selected>—</option>`;
+  else if (!list.includes(cur)) list.push(cur);
+  return html + list.map(u => `<option value="${esc(u)}" ${u === cur ? "selected" : ""}>${esc(u)}</option>`).join("");
+}
+
 function itemRowsHtml() {
   const e = ui.editing, dis = e.readOnly ? "disabled" : "";
   return e.doc.items.map((it, i) => `
     <div class="itemrow" data-row="${i}">
       <input type="text" class="idesc" data-i="${i}" data-if="desc" value="${esc(it.desc)}" placeholder="${esc(it.hint ? "napr. " + it.hint : "Popis položky")}" aria-label="Popis položky ${i + 1}" ${dis}>
       <label class="mini"><span>Počet</span><input type="text" inputmode="decimal" class="iqty" data-i="${i}" data-if="qty" value="${esc(fmtNumInput(it.qty))}" aria-label="Počet, položka ${i + 1}" ${dis}></label>
-      <label class="mini"><span>MJ</span><input type="text" class="iunit" data-i="${i}" data-if="unit" list="unitlist" value="${esc(it.unit)}" aria-label="Merná jednotka, položka ${i + 1}" ${dis}></label>
+      <label class="mini"><span>MJ</span><select class="iunit" data-i="${i}" data-if="unit" aria-label="Merná jednotka, položka ${i + 1}" ${dis}>${unitOptionsHtml(it.unit)}</select></label>
       <label class="mini"><span>Cena za MJ (€)</span><input type="text" inputmode="decimal" class="iprice" data-i="${i}" data-if="price" value="${esc(fmtNumInput(it.price))}" aria-label="Cena za mernú jednotku, položka ${i + 1}" ${dis}></label>
       <span class="lt">${moneyDoc(lineTotal(it))}</span>
       ${e.readOnly ? "" : `<button type="button" class="icon-btn danger rm" data-action="ed-delitem" data-i="${i}" title="Odstrániť položku" aria-label="Odstrániť položku ${i + 1}">${icon("trash-2")}</button>`}
@@ -764,7 +774,6 @@ function editorHtml() {
         <div class="papercage"><div class="paperfit" id="paperFit">${paperHtml(d)}</div></div>
       </div>
     </div>
-    <datalist id="unitlist">${UNITS.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
   </div>`;
 }
 
@@ -874,6 +883,10 @@ function onDocsChange(ev) {
     $$("#card-cust [data-cf]").forEach(inp => { inp.value = d.customer[inp.dataset.cf] || ""; });
   } else if (t.dataset.df && t.tagName === "SELECT") {
     d[t.dataset.df] = t.value;
+  } else if (t.dataset.if && t.tagName === "SELECT") {
+    const it = d.items[Number(t.dataset.i)];
+    if (!it) return;
+    it[t.dataset.if] = t.value;
   } else return;
   e.dirty = true;
   schedulePreview(true);
